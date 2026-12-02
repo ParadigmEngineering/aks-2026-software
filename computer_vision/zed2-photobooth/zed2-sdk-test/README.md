@@ -14,10 +14,23 @@ The preview requires a graphical session.
    python preview_stereo.py
    ```
 
-The preview shows live, unrectified video in two OpenCV windows at
-1920 × 1080 per eye. The camera is configured for 30 FPS with depth
-disabled. The windows start at 640 × 360 and can be resized. Press
-`q` or Esc in either preview window to exit.
+The preview shows live rectified stereo video at 1920 × 1080 per eye
+and a third window with the depth map aligned to the left image.
+The camera is configured for 30 FPS. Actual preview FPS depends on the GPU.
+Press `q` or Esc in any preview window to exit.
+
+Install the ZED SDK with its AI module. The SDK runs its
+[NEURAL depth model](https://docs.stereolabs.com/docs/development/zed-sdk/modules/depth-sensing/depth-modes/)
+on the NVIDIA GPU. The first launch may download and optimize the model.
+By default, the SDK selects a CUDA device. To choose a device explicitly,
+pass its CUDA index:
+
+```sh
+python preview_stereo.py --gpu 1
+```
+
+The depth window shows the SDK's normalized preview. Brighter pixels
+represent closer surfaces.
 
 `capture_stereo.py` captures a single VGA stereo pair for use from Python.
 

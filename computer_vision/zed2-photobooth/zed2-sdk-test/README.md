@@ -50,12 +50,15 @@ python benchmark_models.py --mode yolo --gpu 0 --seconds 30
 python benchmark_models.py --mode both --gpu 0 --seconds 30
 ```
 
-The benchmark uses one ZED camera at 1080p per eye and 30 FPS, without
-preview windows. YOLO reads the rectified left image with a 640-pixel
-inference size. In combined mode, the YOLO worker can run while the main
-thread retrieves the next ZED frame and depth map. If YOLO is still busy,
-the launcher skips submitting that frame. GPU scheduling determines how
-much of the work overlaps. Compare depth FPS, YOLO FPS and mean YOLO
-latency across runs. Measurements exclude model warm-up and include the
-final in-flight YOLO prediction. Use `--weights /path/to/best.pt` to select
-another YOLO checkpoint.
+The benchmark uses one ZED camera at 1080p per eye and 30 FPS. The live
+window shows YOLO segmentation on the left and the latest depth map on
+the right in combined mode. Press `q` or Esc to stop early. Use
+`--headless` for measurements without drawing or displaying the preview.
+
+YOLO uses a 416-pixel inference size by default. In combined mode, ZED
+computes depth on up to five frames per second and YOLO can process
+frames throughout the run. Change the tradeoff with `--imgsz 320` or
+`--depth-fps 3`. Lower YOLO resolution may reduce segmentation detail.
+The depth-only baseline computes depth on every frame. Compare depth FPS,
+YOLO FPS and mean YOLO latency across runs. Use `--weights /path/to/best.pt`
+to select another YOLO checkpoint.

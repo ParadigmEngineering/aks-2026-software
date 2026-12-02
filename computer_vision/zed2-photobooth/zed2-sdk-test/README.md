@@ -14,10 +14,12 @@ The preview requires a graphical session.
    python preview_stereo.py
    ```
 
-The script opens the default ZED camera in VGA mode at 30 FPS with depth
-disabled. It uses up to 20 grab attempts, keeps the last complete
-unrectified stereo pair, and closes the camera before showing the two
-BGR images. Press a key in either preview window to exit.
+The preview shows live, unrectified video in two OpenCV windows at
+1920 × 1080 per eye. The camera is configured for 30 FPS with depth
+disabled. The windows start at 640 × 360 and can be resized. Press
+`q` or Esc in either preview window to exit.
+
+`capture_stereo.py` captures a single VGA stereo pair for use from Python.
 
 The [OpenCV capture example](../stereo-camera-test/) shows how to
 capture a stereo pair through the camera's USB video interface.

@@ -8,18 +8,22 @@ git clone --depth 1 --recurse-submodules -b zed2-sdk-test https://github.com/Par
 python3 -m pip install "numpy<2" "opencv-python<4.11"
 ```
 
+## Run
+
+```bash
+cd /home/paradigm/Code/GitHub/aks-model-test && git pull
+```
+
 ```bash
 cd /home/paradigm/Code/GitHub/aks-model-test/computer_vision/datasets/Grass-Lane_v1/runs/segment/train5/weights && cp best.pt best_640.pt && yolo export model=best_640.pt format=engine half=True imgsz=384,640 device=0
 ```
-
-## Run
 
 ```bash
 sudo nvpmodel -m 0 && sudo jetson_clocks
 ```
 
 ```bash
-cd /home/paradigm/Code/GitHub/aks-model-test && git pull && cd computer_vision/zed2-photobooth/zed2-sdk-test && python3 benchmark_models.py --resolution HD720 --camera-fps 60 --depth-fps 60 --depth-mode NEURAL_LIGHT --weights ../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best_640.engine --imgsz 384 640
+cd /home/paradigm/Code/GitHub/aks-model-test/computer_vision/zed2-photobooth/zed2-sdk-test && python3 benchmark_models.py --resolution HD720 --camera-fps 60 --depth-fps 60 --depth-mode NEURAL_LIGHT --weights ../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best_640.engine --imgsz 384 640
 ```
 
 ## ROS node

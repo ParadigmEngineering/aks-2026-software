@@ -56,9 +56,25 @@ the right in combined mode. Press `q` or Esc to stop early. Use
 `--headless` for measurements without drawing or displaying the preview.
 
 YOLO uses a 416-pixel inference size by default. In combined mode, ZED
-computes depth on up to five frames per second and YOLO can process
+computes depth on up to 15 frames per second and YOLO can process
 frames throughout the run. Change the tradeoff with `--imgsz 320` or
-`--depth-fps 3`. Lower YOLO resolution may reduce segmentation detail.
+`--depth-fps 5`. Lower YOLO resolution may reduce segmentation detail.
 The depth-only baseline computes depth on every frame. Compare depth FPS,
 YOLO FPS and mean YOLO latency across runs. Use `--weights /path/to/best.pt`
 to select another YOLO checkpoint.
+
+YOLO runs in its own thread and always takes the newest frame. Depth is read
+in metres; the median distance at the frame center is shown and printed.
+
+### TensorRT
+
+Export on the machine that will run the model (an engine is tied to its GPU
+and TensorRT version), from this directory:
+
+```sh
+yolo export model=../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best.pt format=engine half=True imgsz=416 device=0
+```
+
+The benchmark then uses `best.engine` automatically. Keep `--imgsz` equal to
+the export size. To compare with PyTorch, pass
+`--weights ../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best.pt`.

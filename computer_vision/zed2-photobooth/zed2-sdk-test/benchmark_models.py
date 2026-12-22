@@ -75,14 +75,23 @@ def main():
     parser.add_argument("--seconds", type=float, default=30, help="Measurement duration")
     parser.add_argument("--weights", type=Path,
                         help="YOLO .pt or TensorRT .engine; default: best.engine if exported, else best.pt")
-    parser.add_argument("--imgsz", type=int, default=416, help="YOLO inference size")
+    parser.add_argument("--imgsz", type=int, nargs="+", default=[416],
+                        help="YOLO input: one size, or height width (e.g. 384 640)")
+    parser.add_argument("--resolution", choices=("VGA", "HD720", "HD1080"), default="HD1080")
+    parser.add_argument("--camera-fps", type=int, default=30,
+                        help="ZED 2 limits: VGA 100, HD720 60, HD1080 30")
+    parser.add_argument("--depth-mode", choices=("NEURAL_LIGHT", "NEURAL", "NEURAL_PLUS"),
+                        default="NEURAL")
     parser.add_argument("--depth-fps", type=float, default=15, help="Depth FPS cap in both mode")
     parser.add_argument("--headless", action="store_true", help="Disable the live preview")
     args = parser.parse_args()
-    if args.imgsz < 32 or args.imgsz % 32:
-        parser.error("--imgsz must be a positive multiple of 32")
-    if not 0 < args.depth_fps <= 30:
-        parser.error("--depth-fps must be between 0 and 30, excluding 0")
+    if len(args.imgsz) > 2 or any(v < 32 or v % 32 for v in args.imgsz):
+        parser.error("--imgsz takes one or two positive multiples of 32")
+    if not 0 < args.depth_fps <= 100:
+        parser.error("--depth-fps must be between 0 and 100, excluding 0")
+    if args.camera_fps > {"VGA": 100, "HD720": 60, "HD1080": 30}[args.resolution]:
+        parser.error(f"ZED 2 cannot run {args.resolution} at {args.camera_fps} FPS")
+    yolo_width = args.imgsz[-1]
     if args.gpu < 0 or not 0 < args.seconds < float("inf"):
         parser.error("--gpu must be nonnegative and --seconds must be positive and finite")
     use_depth = args.mode != "yolo"
@@ -120,10 +129,10 @@ def main():
             return inference_seconds, preview
 
     params = sl.InitParameters()
-    params.camera_resolution = sl.RESOLUTION.HD1080
-    params.camera_fps = 30
+    params.camera_resolution = getattr(sl.RESOLUTION, args.resolution)
+    params.camera_fps = args.camera_fps
     params.sdk_gpu_id = args.gpu
-    params.depth_mode = sl.DEPTH_MODE.NEURAL if use_depth else sl.DEPTH_MODE.NONE
+    params.depth_mode = getattr(sl.DEPTH_MODE, args.depth_mode) if use_depth else sl.DEPTH_MODE.NONE
     params.coordinate_units = sl.UNIT.METER
     camera = sl.Camera()
     status = camera.open(params)
@@ -138,13 +147,16 @@ def main():
         left = sl.Mat()
         depth = sl.Mat()
         depth_view = sl.Mat()
+        # The SDK downscales on the GPU, so less data is copied to the CPU.
+        full = camera.get_camera_information().camera_configuration.resolution
+        small = sl.Resolution(yolo_width, round(full.height * yolo_width / full.width))
 
         def grab(with_depth):
             status = camera.grab(runtime if with_depth else video_only)
             if status != sl.ERROR_CODE.SUCCESS:
                 raise OSError(f"ZED grab failed: {status}")
             if with_depth:
-                status = camera.retrieve_measure(depth, sl.MEASURE.DEPTH)
+                status = camera.retrieve_measure(depth, sl.MEASURE.DEPTH, sl.MEM.CPU, small)
                 if status != sl.ERROR_CODE.SUCCESS:
                     raise OSError(f"ZED depth retrieval failed: {status}")
                 if not args.headless:
@@ -152,14 +164,11 @@ def main():
                     if status != sl.ERROR_CODE.SUCCESS:
                         raise OSError(f"ZED depth preview retrieval failed: {status}")
             if use_yolo:
-                status = camera.retrieve_image(left, sl.VIEW.LEFT)
+                status = camera.retrieve_image(left, sl.VIEW.LEFT, sl.MEM.CPU, small)
                 if status != sl.ERROR_CODE.SUCCESS:
                     raise OSError(f"ZED left image retrieval failed: {status}")
                 # cvtColor owns its output, so ZED can reuse its input buffer.
-                image = left.get_data()
-                size = (args.imgsz, max(1, round(image.shape[0] * args.imgsz / image.shape[1])))
-                return cv2.cvtColor(cv2.resize(image, size, interpolation=cv2.INTER_AREA),
-                                    cv2.COLOR_BGRA2BGR)
+                return cv2.cvtColor(left.get_data(), cv2.COLOR_BGRA2BGR)
 
         print(f"Warming up {args.mode} on CUDA GPU {args.gpu}...", flush=True)
         for _ in range(10):

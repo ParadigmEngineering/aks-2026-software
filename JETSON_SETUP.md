@@ -38,6 +38,24 @@ sudo nvpmodel -m 0 && sudo jetson_clocks
 cd /home/paradigm/Code/GitHub/aks-model-test/computer_vision/zed2-photobooth/zed2-sdk-test && python3 benchmark_models.py --mode both
 ```
 
+## Fast mode: target 60 FPS
+
+ZED 2 reaches 60 FPS only up to HD720. Export a 384x640 engine once:
+
+```bash
+cd /home/paradigm/Code/GitHub/aks-model-test/computer_vision/datasets/Grass-Lane_v1/runs/segment/train5/weights && cp best.pt best_640.pt && yolo export model=best_640.pt format=engine half=True imgsz=384,640 device=0
+```
+
+Run:
+
+```bash
+sudo nvpmodel -m 0 && sudo jetson_clocks
+```
+
+```bash
+cd /home/paradigm/Code/GitHub/aks-model-test/computer_vision/zed2-photobooth/zed2-sdk-test && python3 benchmark_models.py --resolution HD720 --camera-fps 60 --depth-fps 60 --depth-mode NEURAL_LIGHT --weights ../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best_640.engine --imgsz 384 640 --headless
+```
+
 ## ROS node
 
 Build (once):

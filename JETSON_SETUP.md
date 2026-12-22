@@ -18,9 +18,21 @@ the ZIP lacks the ZED wrapper, so the ROS node will not build.
 git clone --depth 1 --recurse-submodules -b zed2-sdk-test https://github.com/ParadigmEngineering/aks-2026-software.git /home/paradigm/Code/GitHub/aks-2026-software
 ```
 
-If that folder already holds the team repository, do not switch it to this
-branch (other files would disappear from the working copy). Clone elsewhere and
-change `WEIGHTS` in `src/vision/vision/lane_detector.py`.
+### If that folder already exists
+
+`fatal: destination path ... already exists` means the team repository is there.
+Do not delete it or switch its branch. Clone next to it instead:
+
+```bash
+git clone --depth 1 --recurse-submodules -b zed2-sdk-test https://github.com/ParadigmEngineering/aks-2026-software.git /home/paradigm/Code/GitHub/aks-model-test
+```
+
+Then use `aks-model-test` in place of `aks-2026-software` in every path below.
+For the ROS node, also point the model path to the new folder:
+
+```bash
+sed -i 's#GitHub/aks-2026-software/#GitHub/aks-model-test/#' /home/paradigm/Code/GitHub/aks-model-test/src/vision/vision/lane_detector.py
+```
 
 Then pin NumPy 1.x (PyTorch builds made for NumPy 1.x fail with NumPy 2):
 

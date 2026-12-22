@@ -34,15 +34,11 @@ represent closer surfaces.
 
 `capture_stereo.py` captures a single VGA stereo pair for use from Python.
 
-The [OpenCV capture example](../stereo-camera-test/) shows how to
-capture a stereo pair through the camera's USB video interface.
-
 ## Benchmark NEURAL depth and Grass/Lane YOLO together
 
 Install a CUDA-enabled PyTorch build for your machine and Ultralytics in
 the same Python environment as `pyzed`. On Jetson, use the PyTorch build
-that matches your JetPack version. The default weights match the model in
-[`data-visuals.py`](../../data-visuals.py).
+that matches your JetPack version. The default weights match the model used in the simulator.
 
 ```sh
 python benchmark_models.py --mode depth --gpu 0 --seconds 30

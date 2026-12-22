@@ -11,7 +11,8 @@ Not yet verified on a Jetson.
 
 ## 1. Get the branch
 
-`lane_detector.py` expects this exact path.
+`lane_detector.py` expects this exact path. Use `git clone`, not the GitHub ZIP:
+the ZIP lacks the ZED wrapper, so the ROS node will not build.
 
 ```bash
 git clone --depth 1 --recurse-submodules -b zed2-sdk-test https://github.com/ParadigmEngineering/aks-2026-software.git /home/paradigm/Code/GitHub/aks-2026-software
@@ -20,6 +21,12 @@ git clone --depth 1 --recurse-submodules -b zed2-sdk-test https://github.com/Par
 If that folder already holds the team repository, do not switch it to this
 branch (other files would disappear from the working copy). Clone elsewhere and
 change `WEIGHTS` in `src/vision/vision/lane_detector.py`.
+
+Then pin NumPy 1.x (PyTorch builds made for NumPy 1.x fail with NumPy 2):
+
+```bash
+python3 -m pip install "numpy<2" "opencv-python<4.11"
+```
 
 ## 2. Maximum performance
 
@@ -36,6 +43,9 @@ yolo export model=../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best.
 ```
 
 Both scripts use `best.engine` automatically when it exists.
+
+Run `cd` and `yolo export` as two separate commands. The export may install
+extra packages and upgrade NumPy again; if so, pin it again and re-run.
 
 ## 4. Benchmark both models
 
@@ -136,4 +146,18 @@ Traceback (most recent call last):
     super().__init__(open(name, mode))
 FileNotFoundError: [Errno 2] No such file or directory: '../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best.pt'
 paradigm@jetson:~/Downloads/aks-2026-software-zed2-sdk-test (1)$ ^C
-paradigm@jetson:~/Downloads/aks-2026-software-zed2-sdk-test (1)$ 
+paradigm@jetson:~/Downloads/aks-2026-software-zed2-sdk-test (1)$
+
+## Troubleshooting
+
+| Error | Fix |
+|---|---|
+| `compiled using NumPy 1.x cannot be run in NumPy 2` | Pin NumPy (end of step 1) |
+| `No such file or directory: ... best.pt` | You are not in the `zed2-sdk-test` folder (step 3) |
+| `GPU device discovery failed` (onnxruntime warning) | Usually harmless |
+
+To check the environment:
+
+```bash
+python3 -c "import numpy, torch; print(numpy.__version__, torch.__version__, torch.cuda.is_available())"
+```

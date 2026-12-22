@@ -173,3 +173,82 @@ To check the environment:
 ```bash
 python3 -c "import numpy, torch; print(numpy.__version__, torch.__version__, torch.cuda.is_available())"
 ```
+
+
+paradigm@jetson:~/Downloads$ git clone --depth 1 --recurse-submodules -b zed2-sdk-test https://github.com/ParadigmEngineering/aks-2026-software.git /home/paradigm/Code/GitHub/aks-model-test
+Cloning into '/home/paradigm/Code/GitHub/aks-model-test'...
+remote: Enumerating objects: 37, done.
+remote: Counting objects: 100% (37/37), done.
+remote: Compressing objects: 100% (26/26), done.
+remote: Total 37 (delta 2), reused 28 (delta 2), pack-reused 0 (from 0)
+Receiving objects: 100% (37/37), 20.94 MiB | 6.22 MiB/s, done.
+Resolving deltas: 100% (2/2), done.
+Submodule 'src/zed-ros2-interfaces' (https://github.com/stereolabs/zed-ros2-interfaces.git) registered for path 'src/zed-ros2-interfaces'
+Submodule 'src/zed-ros2-wrapper' (https://github.com/stereolabs/zed-ros2-wrapper.git) registered for path 'src/zed-ros2-wrapper'
+Cloning into '/home/paradigm/Code/GitHub/aks-model-test/src/zed-ros2-interfaces'...
+remote: Enumerating objects: 457, done.        
+remote: Counting objects: 100% (271/271), done.        
+remote: Compressing objects: 100% (118/118), done.        
+remote: Total 457 (delta 201), reused 200 (delta 153), pack-reused 186 (from 1)        
+Receiving objects: 100% (457/457), 16.26 MiB | 13.38 MiB/s, done.
+Resolving deltas: 100% (262/262), done.
+Cloning into '/home/paradigm/Code/GitHub/aks-model-test/src/zed-ros2-wrapper'...
+remote: Enumerating objects: 13085, done.        
+remote: Counting objects: 100% (4532/4532), done.        
+remote: Compressing objects: 100% (440/440), done.        
+remote: Total 13085 (delta 4306), reused 4104 (delta 4091), pack-reused 8553 (from 2)        
+Receiving objects: 100% (13085/13085), 7.27 MiB | 2.99 MiB/s, done.
+Resolving deltas: 100% (8916/8916), done.
+Submodule path 'src/zed-ros2-interfaces': checked out 'b02e35e5d5e030d683b556a7ff02669b660e72d6'
+Submodule path 'src/zed-ros2-wrapper': checked out 'b47c72779add6d58a4dba9c888b9ea529f6ae448'
+paradigm@jetson:~/Downloads$ sed -i 's#GitHub/aks-2026-software/#GitHub/aks-model-test/#' /home/paradigm/Code/GitHub/aks-model-test/src/vision/vision/lane_detector.py
+paradigm@jetson:~/Downloads$ python3 -m pip install "numpy<2" "opencv-python<4.11"
+Defaulting to user installation because normal site-packages is not writeable
+Collecting numpy<2
+  Using cached numpy-1.26.4-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (14.2 MB)
+Collecting opencv-python<4.11
+  Downloading opencv_python-4.10.0.84-cp37-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (41.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 41.7/41.7 MB 1.3 MB/s eta 0:00:00
+Installing collected packages: numpy, opencv-python
+  Attempting uninstall: numpy
+    Found existing installation: numpy 2.2.6
+    Uninstalling numpy-2.2.6:
+      Successfully uninstalled numpy-2.2.6
+  Attempting uninstall: opencv-python
+    Found existing installation: opencv-python 4.13.0.92
+    Uninstalling opencv-python-4.13.0.92:
+      Successfully uninstalled opencv-python-4.13.0.92
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+pyzed 5.2 requires numpy<3.0,>=2.0, but you have numpy 1.26.4 which is incompatible.
+Successfully installed numpy-1.26.4 opencv-python-4.10.0.84
+paradigm@jetson:~/Downloads$ cd /home/paradigm/Code/GitHub/aks-2026-software/computer_vision/zed2-photobooth/zed2-sdk-test
+yolo export model=../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best.pt format=engine half=True imgsz=416 device=0
+bash: cd: /home/paradigm/Code/GitHub/aks-2026-software/computer_vision/zed2-photobooth/zed2-sdk-test: No such file or directory
+2026-12-22 19:54:01.240972086 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"
+Traceback (most recent call last):
+  File "/home/paradigm/.local/bin/yolo", line 8, in <module>
+    sys.exit(entrypoint())
+  File "/home/paradigm/.local/lib/python3.10/site-packages/ultralytics/cfg/__init__.py", line 976, in entrypoint
+    model = YOLO(model, task=task)
+  File "/home/paradigm/.local/lib/python3.10/site-packages/ultralytics/models/yolo/model.py", line 76, in __init__
+    super().__init__(model=model, task=task, verbose=verbose)
+  File "/home/paradigm/.local/lib/python3.10/site-packages/ultralytics/engine/model.py", line 144, in __init__
+    self._load(model, task=task)
+  File "/home/paradigm/.local/lib/python3.10/site-packages/ultralytics/engine/model.py", line 283, in _load
+    self.model, self.ckpt = load_checkpoint(weights)
+  File "/home/paradigm/.local/lib/python3.10/site-packages/ultralytics/nn/tasks.py", line 1515, in load_checkpoint
+    ckpt, weight = torch_safe_load(weight)  # load ckpt
+  File "/home/paradigm/.local/lib/python3.10/site-packages/ultralytics/nn/tasks.py", line 1463, in torch_safe_load
+    ckpt = torch_load(file, map_location="cpu")
+  File "/home/paradigm/.local/lib/python3.10/site-packages/ultralytics/utils/patches.py", line 178, in torch_load
+    return torch.load(*args, **kwargs)
+  File "/home/paradigm/.local/lib/python3.10/site-packages/torch/serialization.py", line 1004, in load
+    with _open_file_like(f, 'rb') as opened_file:
+  File "/home/paradigm/.local/lib/python3.10/site-packages/torch/serialization.py", line 448, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/home/paradigm/.local/lib/python3.10/site-packages/torch/serialization.py", line 429, in __init__
+    super().__init__(open(name, mode))
+FileNotFoundError: [Errno 2] No such file or directory: '../../datasets/Grass-Lane_v1/runs/segment/train5/weights/best.pt'
+paradigm@jetson:~/Downloads$ 
+
+

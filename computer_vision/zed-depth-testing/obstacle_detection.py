@@ -28,7 +28,7 @@ if status > sl.ERROR_CODE.SUCCESS: #Ensure the camera has opened succesfully
     exit()
 
 # Display some info on the camera
-zed_info = zed.get_camera_info()
+zed_info = zed.get_camera_information()
 zed_serial = zed_info.serial_number
 zed_calibration = zed_info.camera_configuration.calibration_parameters
 left_camera = zed_calibration.left_cam  
@@ -130,7 +130,7 @@ while True:
             # Display the combined result
             cv2.imshow("Obstacle Detection", display)
 
-    if cv2.waitKey(1) == ord('q'): # This doesn't work currently, use ctrl + c
+    if cv2.waitKey(1) == ord('q'): 
         break
         
 # Close the camera

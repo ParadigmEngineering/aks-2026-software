@@ -3,11 +3,7 @@ import cv2
 import numpy as np
 
 
-# Height of the occupied kart envelope, including a pitch/suspension margin.
-# KART_CLEARANCE_M = .95
-
-
-def floor_obstacles(depth, intrinsics, mount=None, clearance_m): # The 'lane' input will be added later
+def floor_obstacles(depth, intrinsics, clearance_m, mount=None): # The 'lane' input will be added later
     height, width = depth.shape
 
     # if lane is None or not np.any(lane):
